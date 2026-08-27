@@ -10,3 +10,4 @@ __pycache__/
 .coverage
 test_get_db.db
 test.db
+switcher.db
