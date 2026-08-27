@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from contextlib import asynccontextmanager
 
+from app.config import CORS_ORIGINS, FRONTEND_DIR, HAS_FRONTEND
 from app.db.db import Base, engine
 from app.errors.handlers import (
     NotFoundError,
@@ -47,28 +48,11 @@ app.add_exception_handler(Exception, generic_exception_handler)
 app.add_exception_handler(NotFoundError, not_found_error_handler)
 app.add_exception_handler(ForbiddenError, forbidden_error_handler)
 
-# CORS configuration
-# Configuración no implementada, ejemplo:
-"""
+# CORS configuration. Origins come from app/config.py (CORS_ORIGINS in
+# .env). Same-origin traffic (single service mode) never triggers CORS.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "https://dominio.com",  # Permite solo tu dominio principal
-                                # Agregar subdominios correspondientes
-    ],
-    allow_credentials=True,
-    allow_methods=["GET", "POST"],  # Permite solo métodos necesarios
-    allow_headers=["Content-Type", "Authorization"],  # Permite solo encabezados necesarios
-    
-    # En producción, especifica solo los encabezados que tu API necesita aceptar.
-)
-"""
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
-        "*"
-    ],  # Especifica qué dominios están permitidos para hacer solicitudes a tu servidor.
+    allow_origins=CORS_ORIGINS,
     allow_credentials=True,  # Permite el envío de credenciales (como cookies) en las solicitudes CORS.
     allow_methods=[
         "*"
@@ -112,13 +96,12 @@ socket_app = socketio.ASGIApp(
 app.mount("/game_list/ws", socket_app)
 
 
-# Single service mode (opt-in): set FRONTEND_DIR to the built frontend
-# directory (e.g. ../frontend-El-Switcher/dist) to serve the React app
-# from this same uvicorn process. API routes and websocket mounts are
-# registered above, so they keep precedence over the SPA fallback.
-_frontend_dir = os.getenv("FRONTEND_DIR", "")
-FRONTEND_DIR = os.path.abspath(_frontend_dir) if _frontend_dir else ""
-HAS_FRONTEND = bool(FRONTEND_DIR) and os.path.isdir(FRONTEND_DIR)
+# Single service mode (opt-in): set FRONTEND_DIR (in .env or the
+# environment) to the built frontend directory (e.g.
+# ../frontend-El-Switcher/dist) to serve the React app from this same
+# uvicorn process. API routes and websocket mounts are registered above,
+# so they keep precedence over the SPA fallback. Both values live in
+# app/config.py.
 
 
 @app.get("/")

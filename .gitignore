@@ -5,6 +5,9 @@ venv/*
 # Editor directories and files.
 .vscode/*
 
+# Environment / secrets.
+.env
+
 # pycache.
 __pycache__/
 .coverage
