@@ -1,7 +1,9 @@
+import os
 import socketio
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from contextlib import asynccontextmanager
 
 from app.db.db import Base, engine
@@ -110,6 +112,31 @@ socket_app = socketio.ASGIApp(
 app.mount("/game_list/ws", socket_app)
 
 
+# Single service mode (opt-in): set FRONTEND_DIR to the built frontend
+# directory (e.g. ../frontend-El-Switcher/dist) to serve the React app
+# from this same uvicorn process. API routes and websocket mounts are
+# registered above, so they keep precedence over the SPA fallback.
+_frontend_dir = os.getenv("FRONTEND_DIR", "")
+FRONTEND_DIR = os.path.abspath(_frontend_dir) if _frontend_dir else ""
+HAS_FRONTEND = bool(FRONTEND_DIR) and os.path.isdir(FRONTEND_DIR)
+
+
 @app.get("/")
 def read_root():
+    if HAS_FRONTEND:
+        return FileResponse(os.path.join(FRONTEND_DIR, "index.html"))
     return {"message": "Welcome to The Switcher API"}
+
+
+if HAS_FRONTEND:
+
+    @app.get("/{full_path:path}")
+    def serve_spa(full_path: str):
+        candidate = os.path.normpath(os.path.join(FRONTEND_DIR, full_path))
+        if (
+            full_path
+            and candidate.startswith(FRONTEND_DIR + os.sep)
+            and os.path.isfile(candidate)
+        ):
+            return FileResponse(candidate)
+        return FileResponse(os.path.join(FRONTEND_DIR, "index.html"))
