@@ -6,39 +6,79 @@ Este repositorio corresponde al backend del juego "El Switcher", desarrollado pa
 
 ## Tabla de Contenidos
 
+0. [Quick Start](#quick-start)
 1. [Requisitos previos](#requisitos-previos)
 2. [Ejecutar el código del proyecto](#ejecutar-el-código-del-proyecto)
-3. [Actualizar requirements.txt](#actualizar-requirementstxt)
-4. [Dependencias necesarias para el proyecto](#dependencias-necesarias-para-el-proyecto)
-5. [TLDR](#TLDR)
+3. [Base de datos](#base-de-datos)
+4. [Actualizar requirements.txt](#actualizar-requirementstxt)
+5. [Dependencias necesarias para el proyecto](#dependencias-necesarias-para-el-proyecto)
+
+## Quick Start
+Happy path desde un clone limpio hasta ejecutar el proyecto.
+
+0. ### Instalar uv
+    ```bash
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+    ```
+
+1. ### Crear venv
+    ```bash
+    uv venv --python 3.12
+    ```
+
+2. ### Instalar dependencias
+    ```bash
+    uv pip install -r requirements.txt
+    ```
+
+3. ### Correr el proyecto
+    Con `uv run` no hace falta activar el venv. Iniciamos el programa:
+    ```bash
+    uv run uvicorn app.main:app --reload
+    ```
+    La base de datos SQLite (`switcher.db`) se creará automáticamente al iniciar.
+
+4. ### Correr tests:
+    Se pueden correr los tests definidos con
+    ```bash
+    uv run pytest
+    ```
+    Los tests usan la base de datos `test.db`, separada de la del servidor (`switcher.db`).
+
+    Se pueden limpiar los archivos residuales de tests con el script
+    ```bash
+    uv run python cleanup.py
+    ```
 
 ## Requisitos previos.
 
 Para poder correr este proyecto es recomendable tener la versión `3.12` de `Python`.
 
-Además, en Python es una buena práctica trabajar dentro de un entorno virtual, ya que nos facilitará la gestión de las dependencias. Podemos crear y ejecutar un entorno virtual de la siguiente forma:
+Además, en Python es una buena práctica trabajar dentro de un entorno virtual, ya que nos facilitará la gestión de las dependencias.
+
+[`uv`](https://docs.astral.sh/uv/) nos permite manejar versiones y entornos virtuales de Python de forma simple:
 
 ### Crear entorno virtual.
 
-Para lograr crear un entorno virtual de manera adecuada, debemos:
-
-1. `Instalar virtualenv`: Para poder crear un entorno virtual vamos a tener que instalar `virtualenv` de la siguiente manera:
+1. `Instalar uv`: Si no lo tenemos instalado, podemos instalarlo con:
 
     ```bash
-    pip install virtualenv
+    curl -LsSf https://astral.sh/uv/install.sh | sh
     ```
 
-2. `Crear el entorno virtual`: Una vez que tengamos instalado `virtualenv`, vamos a crear nuestro entorno virtual de la siguiente manera:
+2. `Crear el entorno virtual`: Estando en la raíz del repositorio, ejecutamos:
 
     ```bash
-    virtualenv -p 3.10 .venv
+    uv venv --python 3.12
     ```
 
     Dicho comando nos creará un directorio llamado `.venv`, el cuál contendrá la información de nuestro entorno virtual.
 
 ### Ejecutar entorno virtual.
 
-Una vez que tengamos creado el entorno virtual, vamos a tener que hacer algunos de los siguientes comandos en función de su sistema operativo para poder ejecutar dicho entorno virtual:
+Con `uv` no hace falta activar el entorno virtual manualmente: anteponiendo `uv run` a cualquier comando, este se ejecutará dentro del entorno virtual (por ejemplo, `uv run pytest` o `uv run uvicorn app.main:app --reload`).
+
+Si preferimos activarlo manualmente:
 
 - `Para macOS y Linux:`
 
@@ -53,25 +93,24 @@ Una vez que tengamos creado el entorno virtual, vamos a tener que hacer algunos 
 
 Y notaremos que el comando ha funcionado si ahora nos aparece un `(.venv)` al inicio del prompt en la consola.
 
-Para todos los demás pasos, este documento asumirá que estamos ejecutando el entorno virtual que hemos creado.
 
-## Ejecutar el código del proyecto.
+## Ejecutar el código
 
 A continuación se darán una serie de pasos necesarios para poder ejecutar el código del proyecto:
 
 1. `Instalar las dependencias necesarias`: Para instalar los las dependencias que necesita nuestro proyecto, haremos lo siguiente:
 
     ```bash
-    pip install -r requirements.txt
+    uv pip install -r requirements.txt
     ```
 
     Esto instalará todos las dependencias definidas en el archivo `requirements.txt`, los cuáles serán precisamente las dependencias que usaremos en nuestro proyecto.
 
 
-2. `Correr el proyecto`: Para correr el proyecto vamos a tener que utilizar `uvicorn`. Para lograr correrlo, tendremos que posicionarnos en el directorio llamado `src` y luego ejecutar el siguiente comando:
+2. `Correr el proyecto`: Para correr el proyecto vamos a tener que utilizar `uvicorn`. Estando en la raíz del repositorio, ejecutamos:
 
     ```bash
-    uvicorn main:app --reload
+    uv run uvicorn app.main:app --reload
     ```
 
     Esto nos dará mucha información, pero nos interesará aquella que se parezca a lo siguiente:
@@ -82,20 +121,29 @@ A continuación se darán una serie de pasos necesarios para poder ejecutar el c
 
     Esto nos está indicando que nuestro servidor está corriendo de manera local en `http://127.0.0.1:8000`.
 
+## Base de datos
 
-## Actualizar requirements.txt:
+El proyecto usa `SQLite` por defecto.
+
+- Al iniciar el servidor se crea automáticamente el archivo `switcher.db` en la raíz del repositorio, junto con todas las tablas necesarias.
+- Las pruebas (`pytest`) usan un archivo **distinto**, `test.db`, también en la raíz del repositorio, de manera que correr los tests nunca afecta a la base de datos del servidor.
+- El archivo de la base de datos puede eliminarse con seguridad para resetear el estado del juego.
+- Si se quiere usar otro motor (por ejemplo MySQL), se puede definir la variable de entorno `DATABASE_URL` con la cadena de conexión correspondiente, como por ejemplo:
+
+    ```bash
+    export DATABASE_URL="mysql+pymysql://usuario:contraseña@localhost:3306/switcher"
+    ```
+
+
+## Dependencias necesarias para el proyecto
 
 En el archivo `requirements.txt` se encuentran todos las dependencias necesarias que tendrá nuestro proyecto. Si se agrega una nueva dependencia al proyecto, debemos actualizar dicho archivo usando el siguiente comando: 
 
 ```bash
-pip freeze > requirements.txt
+uv pip freeze > requirements.txt
 ```
 
-Obviamente, para que esto funcione de manera correcta es necesario que nuestro entorno virtual esté en funcionamiento.
-
-## Dependencias necesarias para el proyecto.
-
-A continuación se dará una lista de las dependencias más importantes y cuál es su funcionalidad en el proyecto:
+Algunas de las dependencias más importantes y cuál es su funcionalidad en el proyecto:
 
 * `FastAPI`: Es el framework que utilizaremos para crear los endpoints de nuestra API.
 
@@ -103,83 +151,4 @@ A continuación se dará una lista de las dependencias más importantes y cuál 
 
 * `Pydantic`: Es una biblioteca que FastAPI utiliza para la validación y serialización de datos. Se descarga automáticamente junto con `FastAPI`.
 
-## TLDR
-Happy path desde un clone limpio hasta ejecutar el proyecto.
-
-1. ### Crear venv
-    ```bash
-    python -m venv .venv
-    ```
-
-2. ### Entrar en venv:
-    Linux:
-    ```bash
-    source .venv/bin/activate
-    ```
-    Windows:
-    ```bash
-    .venv\Scripts\activate
-    ```
-
-3. ### Instalar dependencias
-    ```bash
-    pip install -r requirements.txt
-    ```
-
-4. ### Correr tests:
-    Se pueden correr los tests definidos con
-    ```bash
-    pytest
-    ```
-    Se pueden limpiar los archivos residuales de tests con el script
-    ```bash
-    python .\cleanup.py
-    ```
-
-5. ### Instalar Docker para manejar MySQL
-
-    Crear un volumen en Docker para obtener persistencia en la db:
-    ```bash
-    docker volume create mysql-db-data
-    ```
-    Crear contenedor Docker: Descargará MySQL la primera vez que se ejecute (Puede ser que haya que modificar el puerto especificado, por ejemplo de 33060 pasar a 33061 arreglaba crashes, leer documentación y testear si falla.)
-    ```bash
-    docker run -d -p 33061:3306 --name mysql-db -e MYSQL_ROOT_PASSWORD=secret --mount src=mysql-db-data,dst=/var/lib/mysql mysql
-    ```
-    Visualizar todos los contenedores existentes de Docker:
-    ```bash
-    docker ps -a
-    ```
-    Detener un contenedor activo de Docker (CONTAINER_ID obtenido en 'docker ps -a'):
-    ```bash
-    docker stop CONTAINER_ID
-    ```
-    Comando para eliminar forzosamente el contenedor de Docker:
-    ```bash
-    docker rm -f mysql-db
-    ```
-
-    Eliminar todos los contenedores inactivos de Docker
-    ```bash
-    docker container prune
-    ```
-    Correr el docker para ingresar a MySQL (Debe haber 1 contenedor Docker creado y corriendo):
-    ```bash
-    docker exec -it mysql-db mysql -p
-    ```
-    Crear la database:
-    ```bash
-    CREATE DATABASE `switcher`;
-    ```
-    Para salir de la command line de MySQL en Docker:
-    ```bash
-    exit
-    ```
-
-    Así ya podemos operar una database persistente para correr el proyecto
-
-6. ### Correr uvicorn
-    Iniciamos el programa
-    ```bash
-    uvicorn app.main:app --reload
-    ```
+* `SQLAlchemy`: Es el ORM que utilizamos para definir los modelos y comunicarnos con la base de datos.
