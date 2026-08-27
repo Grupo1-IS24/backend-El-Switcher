@@ -19,7 +19,14 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 import enum
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./switcher.db")
+# Anchor the SQLite file to the backend repo root so its location does not
+# depend on the working directory. Runtime db: switcher.db (tests use test.db).
+BACKEND_ROOT = os.path.dirname(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+DATABASE_URL = os.getenv(
+    "DATABASE_URL", f"sqlite:///{os.path.join(BACKEND_ROOT, 'switcher.db')}"
+)
 engine = create_engine(
     DATABASE_URL,
     connect_args=(

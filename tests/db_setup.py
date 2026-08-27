@@ -1,3 +1,5 @@
+import os
+
 import bcrypt
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -19,8 +21,11 @@ from app.db.db import (
 )
 from app.schemas.figures import FigureSchema
 
-# Setup the test database
-SQLALCHEMY_DATABASE_URL = "sqlite:///./test.db"
+# Setup the test database.
+# Anchored to the backend repo root, with a name distinct from the runtime
+# database (switcher.db) so tests and the server never share a file.
+BACKEND_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SQLALCHEMY_DATABASE_URL = f"sqlite:///{os.path.join(BACKEND_ROOT, 'test.db')}"
 engine = create_engine(
     SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False}
 )
